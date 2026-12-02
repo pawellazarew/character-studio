@@ -1,0 +1,7 @@
+.DS_Store
+.checks/
+exports/
+releases/
+*.tmp
+node_modules/
+__pycache__/

@@ -1,0 +1,14 @@
+{
+  "name": "character-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Локальная студия анимированных 2D-персонажей для работы с агентом",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "validate": "node cli.mjs validate",
+    "demo": "node cli.mjs demo"
+  },
+  "engines": { "node": ">=20" }
+}

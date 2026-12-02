@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#202726"><title>Character Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23e7b567'/%3E%3Cpath d='M27 11a12 12 0 1 0 0 18' stroke='%23202b29' stroke-width='5' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/studio.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">c<span>·</span></span><div>CHARACTER <b>STUDIO</b><small>LOCAL ANIMATION WORKSHOP <span>0.1</span></small></div></div>
+    <div class="project-heading"><span id="project-name">Открываем мастерскую…</span><span id="save-status" class="status">Локальный проект</span></div>
+    <nav class="top-actions" aria-label="Проект">
+      <button id="brief-button" class="button subtle">Задание агенту <span>↗</span></button>
+      <button id="import-project" class="icon-button" aria-label="Импорт проекта JSON" title="Открыть проект JSON">↥</button>
+      <button id="save-button" class="button subtle" title="Сохранить проект · Ctrl/Cmd+S">Сохранить</button>
+      <button id="export-button" class="button primary">Экспорт <span>↗</span></button>
+    </nav>
+  </header>
+  <aside class="library-panel">
+    <div class="panel-heading"><span>ПЕРСОНАЖИ</span><button id="new-project" class="icon-button" aria-label="Новый персонаж" title="Новый персонаж">＋</button></div>
+    <div id="project-list" class="project-list"></div>
+    <div class="library-divider"></div>
+    <div class="panel-heading"><span>ДВИЖЕНИЯ</span><button id="add-clip" class="icon-button" aria-label="Добавить анимацию" title="Добавить анимацию">＋</button></div>
+    <div id="clip-list" class="clip-list"></div>
+    <div class="library-bottom">
+      <button id="workflow-button" class="workflow-card"><span class="eyebrow">ОТ ИДЕИ ДО ИГРЫ</span><strong>Рабочий процесс <span>↗</span></strong><span>Образ → части → движение → экспорт</span></button>
+      <button id="sources-button" class="text-button">Книги, уроки и упражнения <span>↗</span></button>
+      <span class="local-caption"><i></i> Файлы на твоём компьютере</span>
+    </div>
+  </aside>
+  <main class="workspace">
+    <div id="conflict-banner" class="conflict-banner" hidden><span>Агент изменил файл. У тебя есть несохранённые правки.</span><button id="reload-disk">Открыть с диска</button><button id="save-copy">Сохранить копию</button></div>
+    <div class="workspace-bar">
+      <div class="tabs" role="tablist" aria-label="Вид"><button class="tab active" data-tab="stage" role="tab" aria-selected="true">Сцена</button><button class="tab" data-tab="poses" role="tab" aria-selected="false">Позы</button><button class="tab" data-tab="atlas" role="tab" aria-selected="false">Атлас</button></div>
+      <div class="mode-switch" aria-label="Режим редактирования"><button id="animate-mode" class="active">Анимация</button><button id="rig-mode">Скелет</button></div>
+    </div>
+    <section id="stage-view" class="stage-view" aria-label="Предпросмотр персонажа">
+      <div class="stage-caption"><span><i class="live-dot"></i> LIVE PREVIEW</span><span id="stage-size">320 × 320</span></div>
+      <canvas id="stage" tabindex="0" aria-label="Сцена. Перетаскивай кончик кости для поворота, центр опоры для перемещения."></canvas>
+      <div class="stage-stamp">MOTION HAS<br><em>CHARACTER.</em></div>
+      <div class="stage-toolbar"><div class="tool-group"><button id="bones-toggle" class="tool-toggle active" aria-pressed="true">Суставы</button><button id="onion-toggle" class="tool-toggle" aria-pressed="false">Соседние позы</button><button id="silhouette-toggle" class="tool-toggle" aria-pressed="false">Силуэт</button></div><div class="tool-group"><button id="fit-view" title="Вписать в окно">Вписать</button><button id="real-size" title="Один пиксель изображения = один пиксель экрана">1:1</button><button id="game-size" title="Проверить читаемость при высоте персонажа 96 px">96 px</button></div></div>
+    </section>
+    <section id="poses-view" class="sheet-view" hidden aria-label="Ключевые позы"><div class="sheet-heading"><div class="eyebrow">РАЗБОР ДВИЖЕНИЯ</div><h2>Движение начинается с позы.</h2><p>Нажми на кадр, чтобы открыть его на сцене.</p></div><div id="pose-grid" class="pose-grid"></div></section>
+    <section id="atlas-view" class="sheet-view" hidden aria-label="Атлас анимации"><div class="sheet-heading"><div class="eyebrow">ГОТОВО ДЛЯ ДВИЖКА</div><h2>Все кадры, один лист.</h2><p id="atlas-info"></p></div><div id="atlas-preview"></div></section>
+    <section class="timeline" aria-label="Таймлайн">
+      <div class="transport"><div class="transport-buttons"><button id="first-frame" class="icon-button" title="В начало" aria-label="В начало">|‹</button><button id="prev-frame" class="icon-button" title="Предыдущий кадр · ←" aria-label="Предыдущий кадр">‹</button><button id="play-button" class="play-button" aria-label="Пауза" title="Играть / пауза · Space">Ⅱ</button><button id="next-frame" class="icon-button" title="Следующий кадр · →" aria-label="Следующий кадр">›</button><button id="loop-toggle" class="icon-button active" aria-label="Зацикливание" title="Зацикливание" aria-pressed="true">↻</button><output id="time-output">00:00</output><select id="speed" aria-label="Скорость просмотра"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div><div class="timeline-actions"><button id="auto-key" class="tool-toggle active" aria-pressed="true" title="Изменения позы создают ключи">● Автоключ</button><button id="record-pose" class="button small" title="Записать всю позу · K">＋ Поза</button><button id="undo-button" class="icon-button" aria-label="Отменить" title="Отменить · Ctrl/Cmd+Z">↶</button><button id="redo-button" class="icon-button" aria-label="Повторить" title="Повторить · Ctrl/Cmd+Shift+Z">↷</button></div></div>
+      <div class="timeline-scroll"><canvas id="timeline-canvas" aria-label="Ключи анимации. Перетаскивай ромбы для изменения времени." tabindex="0"></canvas></div>
+      <div class="timeline-footer"><span id="timeline-summary"></span><div><label>Длительность <input id="duration" type="number" min="0.05" max="60" step="0.05" aria-label="Длительность анимации" title="Изменение длительности пропорционально сдвигает ключи"> с</label><label>FPS <input id="clip-fps" type="number" min="1" max="60" aria-label="FPS анимации"></label></div></div>
+    </section>
+  </main>
+  <aside class="inspector-panel">
+    <div class="panel-heading"><span>СТРУКТУРА</span><button id="add-bone" class="icon-button" title="Добавить кость" aria-label="Добавить кость">＋</button></div>
+    <div id="bone-tree" class="bone-tree"></div>
+    <div id="inspector" class="inspector"></div>
+    <div class="inspector-help"><span>✳</span><p>Сначала выразительная поза.<br>Плавность — после.</p></div>
+  </aside>
+  <footer class="statusbar"><span id="project-details">CHARACTER STUDIO</span><span>SPACE — просмотр <b>·</b> K — поза <b>·</b> ← → — кадры</span><span id="server-status"><i></i> Локальная студия</span></footer>
+</div>
+<input id="project-file" type="file" accept=".json,application/json" hidden><input id="image-files" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+<dialog id="dialog"><div id="dialog-content"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/js/ui/app.js"></script>
+</body></html>
